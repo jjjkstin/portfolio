@@ -11,33 +11,64 @@ nav_order: 2
 
 {% assign items = site.projects | sort: "start" | reverse %}
 
-<ol class="project-index">
-  {% for project in items %}
-    <li class="project-row" role="link" tabindex="0" data-href="{{ project.url | relative_url }}">
-      <span class="project-num" aria-hidden="true">{{ forloop.index | prepend: "0" }}</span>
-      <div class="project-main">
+<div class="project-carousel">
+  <div class="carousel-controls">
+    <button type="button" class="carousel-btn carousel-prev" aria-label="Previous projects">←</button>
+    <button type="button" class="carousel-btn carousel-next" aria-label="Next projects">→</button>
+  </div>
+  <ol class="carousel-track" aria-label="Projects">
+    {% for project in items %}
+      <li class="carousel-panel" role="link" tabindex="0" data-href="{{ project.url | relative_url }}">
+        <span class="project-num" aria-hidden="true">{{ forloop.index | prepend: "0" }}</span>
         <h3 class="project-title">{{ project.title }}</h3>
         <p class="project-desc">{{ project.description }}</p>
-      </div>
-      <span class="project-when">{{ project.when }}</span>
-    </li>
-  {% endfor %}
-</ol>
+        <span class="project-when">{{ project.when }}</span>
+      </li>
+    {% endfor %}
+  </ol>
+</div>
 
 <script>
-  // Rows navigate via JS (not <a href>) so the browser doesn't show a URL preview on hover.
-  document.querySelectorAll(".project-row[data-href]").forEach(function (row) {
-    function go(e) {
-      var url = row.dataset.href;
-      if (e.metaKey || e.ctrlKey || e.button === 1) window.open(url, "_blank", "noopener");
-      else window.location.href = url;
+  (function () {
+    // Panels navigate via JS (not <a href>) so the browser doesn't show a URL preview on hover.
+    document.querySelectorAll(".carousel-panel[data-href]").forEach(function (panel) {
+      function go(e) {
+        var url = panel.dataset.href;
+        if (e.metaKey || e.ctrlKey || e.button === 1) window.open(url, "_blank", "noopener");
+        else window.location.href = url;
+      }
+      panel.addEventListener("click", go);
+      panel.addEventListener("auxclick", function (e) {
+        if (e.button === 1) go(e);
+      });
+      panel.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") go(e);
+      });
+    });
+
+    // Arrow buttons scroll by one panel; disabled at either end.
+    var track = document.querySelector(".carousel-track");
+    var prev = document.querySelector(".carousel-prev");
+    var next = document.querySelector(".carousel-next");
+    if (!track || !prev || !next) return;
+    function step() {
+      var panel = track.querySelector(".carousel-panel");
+      var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return panel ? panel.getBoundingClientRect().width + gap : track.clientWidth;
     }
-    row.addEventListener("click", go);
-    row.addEventListener("auxclick", function (e) {
-      if (e.button === 1) go(e);
+    function update() {
+      var max = track.scrollWidth - track.clientWidth - 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max;
+    }
+    prev.addEventListener("click", function () {
+      track.scrollBy({ left: -step(), behavior: "smooth" });
     });
-    row.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") go(e);
+    next.addEventListener("click", function () {
+      track.scrollBy({ left: step(), behavior: "smooth" });
     });
-  });
+    track.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  })();
 </script>
