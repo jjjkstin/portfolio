@@ -19,10 +19,10 @@ nav_order: 2
   <ol class="carousel-track" aria-label="Projects">
     {% for project in items %}
       <li class="carousel-panel" role="link" tabindex="0" data-href="{{ project.url | relative_url }}">
-        <span class="project-num" aria-hidden="true">{{ forloop.index | prepend: "0" }}</span>
+        <span class="project-meta">{{ project.category }} · {{ project.when }}</span>
         <h3 class="project-title">{{ project.title }}</h3>
         <p class="project-desc">{{ project.description }}</p>
-        <span class="project-when">{{ project.when }}</span>
+        <span class="project-num" aria-hidden="true">{{ forloop.index | prepend: "0" }}</span>
       </li>
     {% endfor %}
   </ol>
