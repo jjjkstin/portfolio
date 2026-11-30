@@ -279,47 +279,31 @@ h6,
 }
 
 .carousel-panel {
-  --panel-tint: #e0a84a; // overridden per panel below
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: 16rem;
   padding: 1.6rem 1.5rem 4.5rem;
   overflow: hidden; // crops the watermark number
-  border: 1px solid color-mix(in srgb, var(--panel-tint) 22%, var(--global-divider-color));
-  border-radius: 0.75rem;
-  // a light wash of the tint over the page background (works in light and dark mode)
-  background: color-mix(in srgb, var(--panel-tint) 10%, var(--global-bg-color));
+  border-radius: 0.9rem;
+  // monochrome: a soft warm grey derived from the text color (also works in dark mode)
+  background: color-mix(in srgb, var(--global-text-color) 4.5%, var(--global-bg-color));
   scroll-snap-align: start;
   cursor: pointer;
-  transition: border-color 0.15s;
-
-  // Rotating soft tints: cream, blush, sage, lavender, sand
-  &:nth-child(5n + 1) {
-    --panel-tint: #e0a84a;
-  }
-  &:nth-child(5n + 2) {
-    --panel-tint: #e57a9a;
-  }
-  &:nth-child(5n + 3) {
-    --panel-tint: #6fa37a;
-  }
-  &:nth-child(5n + 4) {
-    --panel-tint: #8e7cc3;
-  }
-  &:nth-child(5n + 5) {
-    --panel-tint: #c9a27a;
-  }
+  transition: background-color 0.2s;
 
   &:hover,
   &:focus-visible {
-    border-color: var(--global-theme-color);
+    background: color-mix(in srgb, var(--global-text-color) 8%, var(--global-bg-color));
     outline: none;
+  }
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--global-theme-color);
   }
   &:hover .project-num,
   &:focus-visible .project-num {
     color: var(--global-theme-color);
-    opacity: 0.28;
+    opacity: 0.3;
   }
   &:hover .project-title,
   &:focus-visible .project-title {
