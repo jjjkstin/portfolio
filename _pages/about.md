@@ -86,3 +86,31 @@ Outside of academics, you'll find me playing soccer and volleyball, DJing, or he
     io.observe(row);
   })();
 </script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "JaeHa (Justin) Kim",
+  "alternateName": ["Justin Kim", "JaeHa Kim", "Jae Ha Kim", "JaeHa Justin Kim"],
+  "url": "https://jjjkstin.github.io/portfolio/",
+  "image": "https://jjjkstin.github.io/portfolio/assets/img/prof_pic.jpg",
+  "email": "mailto:jk2045@princeton.edu",
+  "description": "Princeton University student in Public and International Affairs and Machine Learning, interested in AI governance and technology policy.",
+  "affiliation": { "@type": "CollegeOrUniversity", "name": "Princeton University", "url": "https://www.princeton.edu/" },
+  "alumniOf": { "@type": "HighSchool", "name": "Tenafly High School" },
+  "knowsAbout": [
+    "AI governance",
+    "AI policy",
+    "Technology policy",
+    "Public and international affairs",
+    "Machine learning",
+    "Statistics",
+    "Immigration and DACA",
+    "Asian American youth mental health",
+    "Journalism"
+  ],
+  "knowsLanguage": ["English", "Korean", "Spanish"],
+  "sameAs": ["https://www.linkedin.com/in/jaeha-justin-kim", "https://github.com/jjjkstin"]
+}
+</script>
