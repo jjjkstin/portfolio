@@ -394,3 +394,9 @@ h6,
 .post-header .post-title:not(:has(.font-weight-bold)) {
   text-transform: capitalize;
 }
+
+// The theme always renders a first nav item linking to the site root ("/"), which is now
+// the cover page. About lives at /about/ and is listed in the normal nav loop instead.
+.navbar-nav.navbar-menu-list > .nav-item:first-child {
+  display: none;
+}

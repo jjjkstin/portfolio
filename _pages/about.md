@@ -1,7 +1,9 @@
 ---
 layout: about
 title: about
-permalink: /
+permalink: /about/
+nav: true
+nav_order: 1
 subtitle: Public and International Affairs + Machine Learning @ <a href='https://www.princeton.edu/'>Princeton University</a>
 
 profile:

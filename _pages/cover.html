@@ -1,0 +1,191 @@
+---
+layout: none
+permalink: /
+title: home # only used by the theme's hard-coded first nav item, which is hidden in _sass/_custom.scss
+sitemap: true
+---
+
+{%- assign about = "/about/" | relative_url -%}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JaeHa (Justin) Kim · Princeton</title>
+    <meta name="description" content="{{ site.description | strip | escape }}" />
+    <meta name="author" content="JaeHa (Justin) Kim" />
+    <link rel="canonical" href="{{ site.url }}{{ site.baseurl }}/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="JaeHa (Justin) Kim" />
+    <meta property="og:description" content="{{ site.description | strip | escape }}" />
+    <meta property="og:url" content="{{ site.url }}{{ site.baseurl }}/" />
+    <meta property="og:image" content="{{ site.url }}{{ site.baseurl }}/assets/img/prof_pic.jpg" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="{{ '/assets/img/favicon.svg' | relative_url }}" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="{{ '/assets/img/apple-touch-icon.png' | relative_url }}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --text: #111;
+        --muted: #222;
+        --link: #b509ac;
+        --hint: #8a8a8a;
+        --bg: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --text: #f2f2f2;
+          --muted: #e4e4e4;
+          --link: #e06ad9;
+          --hint: #9a9a9a;
+          --bg: #121212;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 2rem 1.5rem 4rem;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        text-align: center;
+        cursor: pointer;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        cursor: pointer;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.9rem;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+      }
+      .details {
+        margin: 2.2rem 0 0;
+        font-size: 2rem;
+        font-weight: 300;
+        line-height: 1.35;
+        letter-spacing: -0.015em;
+        color: var(--muted);
+      }
+      .links {
+        margin: 2rem 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 2rem;
+        font-weight: 300;
+        font-style: italic;
+        line-height: 1.35;
+      }
+      .links a {
+        color: var(--link);
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .links a:hover,
+      .links a:focus-visible {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.18em;
+      }
+      .enter {
+        position: fixed;
+        left: 50%;
+        bottom: 1.6rem;
+        transform: translateX(-50%);
+        font-size: 0.85rem;
+        font-weight: 300;
+        letter-spacing: 0.04em;
+        color: var(--hint);
+        opacity: 0.6;
+        text-decoration: none;
+        transition: opacity 0.2s;
+      }
+      .enter:hover,
+      .enter:focus-visible,
+      body:hover .enter {
+        opacity: 1;
+      }
+      @media (max-width: 575.98px) {
+        h1 {
+          font-size: 1.45rem;
+        }
+        .details,
+        .links {
+          font-size: 1.55rem;
+        }
+      }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "JaeHa (Justin) Kim",
+        "alternateName": ["Justin Kim", "JaeHa Kim", "Jae Ha Kim", "JaeHa Justin Kim"],
+        "url": "https://jjjkstin.github.io/portfolio/",
+        "image": "https://jjjkstin.github.io/portfolio/assets/img/prof_pic.jpg",
+        "email": "mailto:jk2045@princeton.edu",
+        "description": "Princeton University student in Public and International Affairs and Machine Learning, interested in AI governance and technology policy.",
+        "affiliation": { "@type": "CollegeOrUniversity", "name": "Princeton University", "url": "https://www.princeton.edu/" },
+        "alumniOf": { "@type": "HighSchool", "name": "Tenafly High School" },
+        "knowsAbout": [
+          "AI governance",
+          "AI policy",
+          "Technology policy",
+          "Public and international affairs",
+          "Machine learning",
+          "Statistics",
+          "Immigration and DACA",
+          "Asian American youth mental health",
+          "Journalism"
+        ],
+        "knowsLanguage": ["English", "Korean", "Spanish"],
+        "sameAs": ["https://www.linkedin.com/in/jaeha-justin-kim", "https://github.com/jjjkstin"]
+      }
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>JaeHa (Justin) Kim</h1>
+      <p class="details">tenafly, nj<br />princeton '30</p>
+      <ul class="links">
+        <li><a href="https://www.linkedin.com/in/jaeha-justin-kim/" target="_blank" rel="noopener">linkedin</a></li>
+        <li><a href="https://www.instagram.com/jjjkstin/" target="_blank" rel="noopener">ig</a></li>
+      </ul>
+    </main>
+    <a class="enter" href="{{ about }}">enter →</a>
+    <script>
+      // Click or tap anywhere (except on a link) to enter the portfolio; Enter key works too.
+      (function () {
+        var to = "{{ about }}";
+        document.addEventListener("click", function (e) {
+          if (e.target.closest("a")) return;
+          window.location.href = to;
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !(document.activeElement && document.activeElement.closest("a"))) window.location.href = to;
+        });
+      })();
+    </script>
+  </body>
+</html>
