@@ -46,6 +46,25 @@ nav_order: 2
       });
     });
 
+    // Light sheen + slight 3D tilt that follow the mouse over each panel (mouse devices only).
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      var tilt = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.querySelectorAll(".carousel-panel").forEach(function (panel) {
+        panel.addEventListener("pointermove", function (e) {
+          var r = panel.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+          panel.style.setProperty("--sheen-x", x * 100 + "%");
+          panel.style.setProperty("--sheen-y", y * 100 + "%");
+          panel.classList.add("is-lit");
+          if (tilt) panel.style.transform = "perspective(900px) rotateX(" + (0.5 - y) * 5 + "deg) rotateY(" + (x - 0.5) * 6 + "deg)";
+        });
+        panel.addEventListener("pointerleave", function () {
+          panel.classList.remove("is-lit");
+          panel.style.transform = "";
+        });
+      });
+    }
+
     // Arrow buttons scroll by one panel; disabled at either end.
     var track = document.querySelector(".carousel-track");
     var prev = document.querySelector(".carousel-prev");

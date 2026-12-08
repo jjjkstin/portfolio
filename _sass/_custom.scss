@@ -315,7 +315,7 @@ h6,
   &:hover .project-num,
   &:focus-visible .project-num {
     color: var(--global-theme-color);
-    opacity: 0.3;
+    opacity: 0.16;
   }
   &:hover .project-title,
   &:focus-visible .project-title {
@@ -531,4 +531,41 @@ html[data-theme="dark"] {
   opacity: 1;
   filter: none;
   transform: none;
+}
+
+// ---------------------------------------------------------------------------
+// Light-sheen panels: a soft spot of light follows the cursor across each project
+// panel, and the panel tilts slightly toward it (script in _pages/projects.md).
+// ---------------------------------------------------------------------------
+.carousel-panel {
+  --sheen-x: 50%;
+  --sheen-y: 50%;
+  transition:
+    background-color 0.2s,
+    transform 0.35s ease-out;
+  transform-style: preserve-3d;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle 220px at var(--sheen-x) var(--sheen-y),
+      color-mix(in srgb, var(--global-bg-color) 85%, transparent),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  &.is-lit::after {
+    opacity: 1;
+  }
+  &.is-lit {
+    transition:
+      background-color 0.2s,
+      transform 0.08s linear;
+  }
 }
