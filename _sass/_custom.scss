@@ -481,3 +481,34 @@ html[data-theme="dark"] {
     font-size: 1.05rem;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Publications (the Publications page and "selected publications" on About):
+// entries, year headings and page intro in EB Garamond. Badges/buttons stay sans.
+// ---------------------------------------------------------------------------
+.publications {
+  .title,
+  .author,
+  .periodical,
+  .abstract:not(.btn),
+  h2.bibliography {
+    font-family: $font-heading;
+  }
+  .title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .author,
+  .periodical {
+    font-size: 1.08rem;
+  }
+  .abstract p {
+    font-family: $font-heading;
+    font-size: 1.05rem;
+  }
+}
+.post:has(.publications) .post-description {
+  font-family: $font-heading;
+  font-size: 1.1rem;
+}
