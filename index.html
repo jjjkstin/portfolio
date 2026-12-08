@@ -68,6 +68,14 @@
       main {
         position: relative;
       }
+      main,
+      .enter {
+        transition: opacity 0.5s ease;
+      }
+      .leaving main,
+      .leaving .enter {
+        opacity: 0 !important; /* beats the hover rule for "enter →" */
+      }
       #fx {
         position: fixed;
         inset: 0;
@@ -220,13 +228,33 @@
           }
         }
 
+        var burst = 0; // >0 while the "enter" transition plays: nodes fly outward and fade
         function loop() {
           ex += (mx - ex) * 0.15;
           ey += (my - ey) * 0.15;
           on += (onT - on) * 0.08;
+          if (burst) {
+            burst++;
+            var cx = W / 2,
+              cy = H / 2,
+              f = 0.012 * burst;
+            for (var i = 0; i < P.length; i++) {
+              P[i].x += (P[i].x - cx) * f;
+              P[i].y += (P[i].y - cy) * f;
+            }
+            cv.style.opacity = Math.max(0, 1 - burst / 38);
+          }
           draw();
           requestAnimationFrame(loop);
         }
+        // Called by the enter handler below; runs the burst, then calls done().
+        window.__coverLeave = function (done) {
+          if (reduce) return done();
+          burst = 1;
+          onT = 0;
+          document.body.classList.add("leaving");
+          setTimeout(done, 620);
+        };
 
         window.addEventListener("resize", size);
         if (!reduce) {
@@ -252,14 +280,34 @@
       })();
     </script> <script>
       // Click or tap anywhere (except on a link) to enter the portfolio; Enter key works too.
+      // Plays the constellation burst first and tells the next page to assemble its own.
       (function () {
-        var to = "/portfolio/about/";
+        var to = "/portfolio/about/",
+          going = false;
+        function go() {
+          if (going) return;
+          going = true;
+          try {
+            sessionStorage.setItem("fromCover", "1");
+          } catch (e) {}
+          var nav = function () {
+            window.location.href = to;
+          };
+          if (window.__coverLeave) window.__coverLeave(nav);
+          else nav();
+        }
         document.addEventListener("click", function (e) {
-          if (e.target.closest("a")) return;
-          window.location.href = to;
+          var a = e.target.closest("a");
+          if (a && !a.classList.contains("enter")) return;
+          if (a && (e.metaKey || e.ctrlKey || e.shiftKey)) return; // let "open in new tab" work
+          e.preventDefault();
+          go();
         });
         document.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" && !(document.activeElement && document.activeElement.closest("a"))) window.location.href = to;
+          if (e.key === "Enter" && !(document.activeElement && document.activeElement.closest("a:not(.enter)"))) {
+            e.preventDefault();
+            go();
+          }
         });
       })();
     </script> </body> </html>
