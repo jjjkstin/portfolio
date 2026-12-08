@@ -164,7 +164,7 @@ sitemap: true
     <a class="enter" href="{{ about }}">enter →</a>
     <script>
       // Neural constellation: faint drifting nodes linked by hairlines. Near the pointer
-      // (mouse or finger), nodes glow magenta, lean toward it and connect to it.
+      // (mouse or finger), nodes darken, lean toward it and connect to it.
       // The text block stays clear; reduced-motion visitors get a still constellation.
       (function () {
         var cv = document.getElementById("fx");
@@ -230,7 +230,7 @@ sitemap: true
               if (d >= L) continue;
               k = Math.max(a.k, b.k);
               al = (1 - d / L) * (0.06 + 0.55 * k);
-              ctx.strokeStyle = k > 0.05 ? "rgba(181,9,172," + al + ")" : "rgba(17,17,17," + al + ")";
+              ctx.strokeStyle = k > 0.05 ? "rgba(85,85,85," + al + ")" : "rgba(17,17,17," + al + ")";
               ctx.lineWidth = 0.6 + 0.6 * k;
               ctx.beginPath();
               ctx.moveTo(a.x, a.y);
@@ -241,13 +241,13 @@ sitemap: true
           for (i = 0; i < P.length; i++) {
             p = P[i];
             if (inClear(p.x, p.y)) continue;
-            ctx.fillStyle = p.k > 0.05 ? "rgba(181,9,172," + (0.35 + 0.6 * p.k) + ")" : "rgba(17,17,17,.22)";
+            ctx.fillStyle = p.k > 0.05 ? "rgba(85,85,85," + (0.35 + 0.6 * p.k) + ")" : "rgba(17,17,17,.22)";
             ctx.beginPath();
             ctx.arc(p.x, p.y, 1 + 1.6 * p.k, 0, 6.2832);
             ctx.fill();
           }
           if (on > 0.02) {
-            ctx.strokeStyle = "rgb(181,9,172)";
+            ctx.strokeStyle = "rgb(85,85,85)";
             ctx.lineWidth = 0.7;
             for (i = 0; i < P.length; i++) {
               p = P[i];
