@@ -61,20 +61,20 @@
         text-decoration-thickness: 1px;
         text-underline-offset: 0.18em;
       }
-      #dots {
-        position: fixed;
-        inset: 0;
-        z-index: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-      }
       main,
       .enter {
         z-index: 1;
       }
       main {
         position: relative;
+      }
+      #fx {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
       }
       .enter {
         position: fixed;
@@ -119,100 +119,136 @@
         "knowsLanguage": ["English", "Korean", "Spanish"],
         "sameAs": ["https://www.linkedin.com/in/jaeha-justin-kim", "https://github.com/jjjkstin"]
       }
-    </script> </head> <body> <canvas id="dots" aria-hidden="true"></canvas> <main> <h1>JaeHa (Justin) Kim</h1> <p class="details">princeton '30</p> <ul class="links"> <li><a href="https://www.linkedin.com/in/jaeha-justin-kim/" target="_blank" rel="noopener">linkedin</a></li> <li><a href="https://www.instagram.com/jjjkstin/" target="_blank" rel="noopener">ig</a></li> </ul> </main> <a class="enter" href="/portfolio/about/">enter →</a> <script>
-      // Reactive dot grid: faint dots that swell and darken around the cursor (or finger).
+    </script> </head> <body> <canvas id="fx" aria-hidden="true"></canvas> <main> <h1>JaeHa (Justin) Kim</h1> <p class="details">princeton '30</p> <ul class="links"> <li><a href="https://www.linkedin.com/in/jaeha-justin-kim/" target="_blank" rel="noopener">linkedin</a></li> <li><a href="https://www.instagram.com/jjjkstin/" target="_blank" rel="noopener">ig</a></li> </ul> </main> <a class="enter" href="/portfolio/about/">enter →</a> <script>
+      // Neural constellation: faint drifting nodes linked by hairlines. Near the pointer
+      // (mouse or finger), nodes glow magenta, lean toward it and connect to it.
+      // The text block stays clear; reduced-motion visitors get a still constellation.
       (function () {
-        var canvas = document.getElementById("dots");
-        var ctx = canvas.getContext("2d");
+        var cv = document.getElementById("fx");
+        var ctx = cv.getContext("2d");
         var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        var GAP = 22; // px between dots
-        var BASE = 0.9; // resting dot radius
-        var MAX = 3.2; // radius right under the cursor
-        var REACH = 150; // px radius of influence
-        var w,
-          h,
-          dpr,
-          dots = [];
-        var target = { x: -9999, y: -9999 },
-          pos = { x: -9999, y: -9999 },
-          strength = 0,
-          want = 0;
-        var raf = null;
+        var R = 230,
+          L = 110; // pointer reach, max link length (px)
+        var W,
+          H,
+          P = [],
+          clear = null;
+        var mx = -9999,
+          my = -9999,
+          ex = -9999,
+          ey = -9999,
+          on = 0,
+          onT = 0;
 
-        function resize() {
-          dpr = Math.min(window.devicePixelRatio || 1, 2);
-          w = window.innerWidth;
-          h = window.innerHeight;
-          canvas.width = w * dpr;
-          canvas.height = h * dpr;
+        function size() {
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = window.innerWidth;
+          H = window.innerHeight;
+          cv.width = W * dpr;
+          cv.height = H * dpr;
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          dots = [];
-          var ox = (w % GAP) / 2,
-            oy = (h % GAP) / 2;
-          for (var y = oy; y <= h; y += GAP) for (var x = ox; x <= w; x += GAP) dots.push(x, y);
-          measureText();
-          draw();
-        }
-
-        var clear = null; // text block area kept free of dots so the words stay readable
-        function measureText() {
           var r = document.querySelector("main").getBoundingClientRect();
-          clear = { l: r.left - 14, r: r.right + 14, t: r.top - 10, b: r.bottom + 10 };
+          clear = { l: r.left - 16, r: r.right + 16, t: r.top - 12, b: r.bottom + 12 };
+          var n = Math.min(260, Math.round((W * H) / 6500));
+          P = [];
+          for (var i = 0; i < n; i++)
+            P.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25, k: 0 });
+          if (reduce) draw();
+        }
+        function inClear(x, y) {
+          return x > clear.l && x < clear.r && y > clear.t && y < clear.b;
         }
 
         function draw() {
-          ctx.clearRect(0, 0, w, h);
-          for (var i = 0; i < dots.length; i += 2) {
-            var x = dots[i],
-              y = dots[i + 1];
-            if (clear && x > clear.l && x < clear.r && y > clear.t && y < clear.b) continue;
-            var d = Math.hypot(x - pos.x, y - pos.y);
-            var t = d < REACH ? (1 - d / REACH) * strength : 0;
-            t = t * t * (3 - 2 * t); // smoothstep
-            var r = BASE + (MAX - BASE) * t;
-            var g = Math.round(205 - 185 * t); // light grey -> near black
-            ctx.fillStyle = "rgb(" + g + "," + g + "," + g + ")";
+          ctx.clearRect(0, 0, W, H);
+          var i, j, p, a, b, d, k, al;
+          for (i = 0; i < P.length; i++) {
+            p = P[i];
+            if (!reduce) {
+              p.x += p.vx;
+              p.y += p.vy;
+              if (p.x < 0 || p.x > W) p.vx *= -1;
+              if (p.y < 0 || p.y > H) p.vy *= -1;
+            }
+            d = Math.hypot(p.x - ex, p.y - ey);
+            p.k = d < R ? (1 - d / R) * on : 0;
+            if (p.k > 0) {
+              p.x += (ex - p.x) * 0.006 * p.k;
+              p.y += (ey - p.y) * 0.006 * p.k;
+            }
+          }
+          for (i = 0; i < P.length; i++) {
+            a = P[i];
+            if (inClear(a.x, a.y)) continue;
+            for (j = i + 1; j < P.length; j++) {
+              b = P[j];
+              if (Math.abs(a.x - b.x) > L || Math.abs(a.y - b.y) > L || inClear(b.x, b.y)) continue;
+              d = Math.hypot(a.x - b.x, a.y - b.y);
+              if (d >= L) continue;
+              k = Math.max(a.k, b.k);
+              al = (1 - d / L) * (0.06 + 0.55 * k);
+              ctx.strokeStyle = k > 0.05 ? "rgba(181,9,172," + al + ")" : "rgba(17,17,17," + al + ")";
+              ctx.lineWidth = 0.6 + 0.6 * k;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+          for (i = 0; i < P.length; i++) {
+            p = P[i];
+            if (inClear(p.x, p.y)) continue;
+            ctx.fillStyle = p.k > 0.05 ? "rgba(181,9,172," + (0.35 + 0.6 * p.k) + ")" : "rgba(17,17,17,.22)";
             ctx.beginPath();
-            ctx.arc(x, y, r, 0, 6.2832);
+            ctx.arc(p.x, p.y, 1 + 1.6 * p.k, 0, 6.2832);
             ctx.fill();
           }
-        }
-
-        function tick() {
-          raf = null;
-          pos.x += (target.x - pos.x) * 0.18;
-          pos.y += (target.y - pos.y) * 0.18;
-          strength += (want - strength) * 0.12;
-          draw();
-          if (Math.abs(target.x - pos.x) > 0.3 || Math.abs(target.y - pos.y) > 0.3 || Math.abs(want - strength) > 0.01)
-            raf = requestAnimationFrame(tick);
-        }
-
-        function move(x, y) {
-          if (reduce) return;
-          if (pos.x < -1000) {
-            pos.x = x;
-            pos.y = y;
+          if (on > 0.02) {
+            ctx.strokeStyle = "rgb(181,9,172)";
+            ctx.lineWidth = 0.7;
+            for (i = 0; i < P.length; i++) {
+              p = P[i];
+              if (p.k > 0.12 && !inClear(p.x, p.y)) {
+                ctx.globalAlpha = Math.min(1, p.k * 1.1) * 0.5;
+                ctx.beginPath();
+                ctx.moveTo(ex, ey);
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+              }
+            }
+            ctx.globalAlpha = 1;
           }
-          target.x = x;
-          target.y = y;
-          want = 1;
-          if (!raf) raf = requestAnimationFrame(tick);
-        }
-        function leave() {
-          want = 0;
-          if (!raf) raf = requestAnimationFrame(tick);
         }
 
-        window.addEventListener("resize", resize);
-        window.addEventListener("pointermove", function (e) {
-          move(e.clientX, e.clientY);
-        });
-        document.addEventListener("pointerleave", leave);
-        window.addEventListener("blur", leave);
-        window.addEventListener("touchend", leave);
-        resize();
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize); // re-measure once the font loads
+        function loop() {
+          ex += (mx - ex) * 0.15;
+          ey += (my - ey) * 0.15;
+          on += (onT - on) * 0.08;
+          draw();
+          requestAnimationFrame(loop);
+        }
+
+        window.addEventListener("resize", size);
+        if (!reduce) {
+          window.addEventListener("pointermove", function (e) {
+            mx = e.clientX;
+            my = e.clientY;
+            if (ex < -1000) {
+              ex = mx;
+              ey = my;
+            }
+            onT = 1;
+          });
+          document.documentElement.addEventListener("mouseleave", function () {
+            onT = 0;
+          });
+          window.addEventListener("touchend", function () {
+            onT = 0;
+          });
+        }
+        size();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+        if (!reduce) requestAnimationFrame(loop);
       })();
     </script> <script>
       // Click or tap anywhere (except on a link) to enter the portfolio; Enter key works too.
