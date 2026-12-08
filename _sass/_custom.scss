@@ -7,7 +7,7 @@ $font-body:
   -apple-system,
   "Segoe UI",
   sans-serif;
-$font-heading: "Source Serif 4", Georgia, "Times New Roman", serif;
+$font-heading: "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
 
 body {
   font-family: $font-body;
@@ -87,7 +87,7 @@ h6,
   color: var(--global-text-color-light);
 }
 
-// The ∞ glyph renders small in Source Serif; scale it to match the numbers
+// The ∞ glyph renders small in the serif; scale it to match the numbers
 .stat-num[data-final]:not(.is-counting) {
   transform: scale(1.6);
 }
