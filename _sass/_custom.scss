@@ -580,3 +580,12 @@ html[data-theme="dark"] {
     animation: none;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Hide the template's black copyright footer bar. (It stays in the HTML because
+// `footer_text` in _config.yml also loads the tiger, constellation and effects scripts.)
+// ---------------------------------------------------------------------------
+footer.fixed-bottom,
+footer.sticky-bottom {
+  display: none !important;
+}
