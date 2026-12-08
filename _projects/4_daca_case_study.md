@@ -4,6 +4,7 @@ title: DACA Case Study
 description: Independent research on resilience and identity among DACA recipients
 start: "2025-01"
 when: "2025"
+img: assets/img/projects/daca.jpg
 importance: 3
 category: research
 related_publications: true

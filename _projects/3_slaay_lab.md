@@ -4,6 +4,7 @@ title: Navigating Race Project
 description: Research Intern, The SLAAY Lab, Montclair State University
 start: "2024-06"
 when: "2024"
+img: assets/img/projects/navigating_race.jpg
 importance: 2
 category: research
 ---
