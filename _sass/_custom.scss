@@ -456,3 +456,28 @@ html[data-theme="dark"] {
 #progress::-moz-progress-bar {
   background-color: color-mix(in srgb, var(--global-text-color) 30%, transparent);
 }
+
+// ---------------------------------------------------------------------------
+// About page: bio, subtitle and photo caption in EB Garamond to match the headings.
+// (Scoped with :has(.profile), which only the About page has.)
+// ---------------------------------------------------------------------------
+.post:has(.profile) {
+  .clearfix p,
+  .post-header .desc,
+  .profile .more-info {
+    font-family: $font-heading;
+  }
+  .clearfix p {
+    font-size: 1.2rem; // Garamond runs small; this matches Inter's visual size
+    line-height: 1.6;
+  }
+  .clearfix strong {
+    font-weight: 600;
+  }
+  .post-header .desc {
+    font-size: 1.15rem;
+  }
+  .profile .more-info {
+    font-size: 1.05rem;
+  }
+}
