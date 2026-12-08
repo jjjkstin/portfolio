@@ -400,3 +400,59 @@ h6,
 .navbar-nav.navbar-menu-list > .nav-item:first-child {
   display: none;
 }
+
+// ---------------------------------------------------------------------------
+// Monochrome accent: replace the template's magenta (dark mode: cyan) with
+// near-black (dark mode: near-white) for links, active nav, buttons and badges.
+// ---------------------------------------------------------------------------
+:root {
+  --global-theme-color: #111;
+  --global-hover-color: #111;
+}
+html[data-theme="dark"] {
+  --global-theme-color: #f2f2f2;
+  --global-hover-color: #fff;
+}
+
+// Links inside running text get a thin underline so they still read as links
+[role="main"] :is(p, li) > a:not(.btn) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: text-decoration-color 0.15s;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+// Active menu item: underlined instead of colored
+.navbar-nav .nav-item.active > .nav-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+
+// ---------------------------------------------------------------------------
+// Frosted-glass menu bar: translucent with a blur, so the page and the margin
+// constellation softly show through as you scroll.
+// ---------------------------------------------------------------------------
+.navbar {
+  opacity: 1;
+  background-color: color-mix(in srgb, var(--global-bg-color) 68%, transparent) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+  border-bottom-color: color-mix(in srgb, var(--global-divider-color) 70%, transparent);
+}
+
+// Reading-progress hairline under the menu: soft grey instead of the accent
+#progress {
+  color: color-mix(in srgb, var(--global-text-color) 30%, transparent);
+}
+#progress::-webkit-progress-value {
+  background-color: color-mix(in srgb, var(--global-text-color) 30%, transparent);
+}
+#progress::-moz-progress-bar {
+  background-color: color-mix(in srgb, var(--global-text-color) 30%, transparent);
+}

@@ -31,7 +31,7 @@ sitemap: true
       :root {
         --text: #111;
         --muted: #333;
-        --link: #b509ac;
+        --link: #111;
         --hint: #8a8a8a;
         --bg: #fff;
       }
@@ -81,12 +81,15 @@ sitemap: true
       }
       .links a {
         color: var(--link);
-        text-decoration: none;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.18em;
+        text-decoration-color: #c4c4c4;
         cursor: pointer;
       }
       .links a:hover,
       .links a:focus-visible {
-        text-decoration: underline;
+        text-decoration-color: currentColor;
         text-decoration-thickness: 1px;
         text-underline-offset: 0.18em;
       }
