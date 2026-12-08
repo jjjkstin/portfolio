@@ -43,15 +43,6 @@
 
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
-    // Light sheen follows the cursor across the hovered tile.
-    tiles.forEach(function (tile) {
-      tile.addEventListener("pointermove", function (e) {
-        var r = tile.getBoundingClientRect();
-        tile.style.setProperty("--sheen-x", ((e.clientX - r.left) / r.width) * 100 + "%");
-        tile.style.setProperty("--sheen-y", ((e.clientY - r.top) / r.height) * 100 + "%");
-      });
-    });
-
     // Constellation hover: faint nodes around the hovered tile, linked by hairlines,
     // with dotted threads reaching toward the other projects.
     var cv = document.getElementById("bento-net");
