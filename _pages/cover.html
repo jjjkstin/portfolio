@@ -90,6 +90,21 @@ sitemap: true
         text-decoration-thickness: 1px;
         text-underline-offset: 0.18em;
       }
+      #dots {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      main,
+      .enter {
+        z-index: 1;
+      }
+      main {
+        position: relative;
+      }
       .enter {
         position: fixed;
         left: 50%;
@@ -137,6 +152,7 @@ sitemap: true
     </script>
   </head>
   <body>
+    <canvas id="dots" aria-hidden="true"></canvas>
     <main>
       <h1>JaeHa (Justin) Kim</h1>
       <p class="details">princeton '30</p>
@@ -146,6 +162,102 @@ sitemap: true
       </ul>
     </main>
     <a class="enter" href="{{ about }}">enter →</a>
+    <script>
+      // Reactive dot grid: faint dots that swell and darken around the cursor (or finger).
+      (function () {
+        var canvas = document.getElementById("dots");
+        var ctx = canvas.getContext("2d");
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var GAP = 22; // px between dots
+        var BASE = 0.9; // resting dot radius
+        var MAX = 3.2; // radius right under the cursor
+        var REACH = 150; // px radius of influence
+        var w,
+          h,
+          dpr,
+          dots = [];
+        var target = { x: -9999, y: -9999 },
+          pos = { x: -9999, y: -9999 },
+          strength = 0,
+          want = 0;
+        var raf = null;
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          dots = [];
+          var ox = (w % GAP) / 2,
+            oy = (h % GAP) / 2;
+          for (var y = oy; y <= h; y += GAP) for (var x = ox; x <= w; x += GAP) dots.push(x, y);
+          measureText();
+          draw();
+        }
+
+        var clear = null; // text block area kept free of dots so the words stay readable
+        function measureText() {
+          var r = document.querySelector("main").getBoundingClientRect();
+          clear = { l: r.left - 14, r: r.right + 14, t: r.top - 10, b: r.bottom + 10 };
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, w, h);
+          for (var i = 0; i < dots.length; i += 2) {
+            var x = dots[i],
+              y = dots[i + 1];
+            if (clear && x > clear.l && x < clear.r && y > clear.t && y < clear.b) continue;
+            var d = Math.hypot(x - pos.x, y - pos.y);
+            var t = d < REACH ? (1 - d / REACH) * strength : 0;
+            t = t * t * (3 - 2 * t); // smoothstep
+            var r = BASE + (MAX - BASE) * t;
+            var g = Math.round(205 - 185 * t); // light grey -> near black
+            ctx.fillStyle = "rgb(" + g + "," + g + "," + g + ")";
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, 6.2832);
+            ctx.fill();
+          }
+        }
+
+        function tick() {
+          raf = null;
+          pos.x += (target.x - pos.x) * 0.18;
+          pos.y += (target.y - pos.y) * 0.18;
+          strength += (want - strength) * 0.12;
+          draw();
+          if (Math.abs(target.x - pos.x) > 0.3 || Math.abs(target.y - pos.y) > 0.3 || Math.abs(want - strength) > 0.01)
+            raf = requestAnimationFrame(tick);
+        }
+
+        function move(x, y) {
+          if (reduce) return;
+          if (pos.x < -1000) {
+            pos.x = x;
+            pos.y = y;
+          }
+          target.x = x;
+          target.y = y;
+          want = 1;
+          if (!raf) raf = requestAnimationFrame(tick);
+        }
+        function leave() {
+          want = 0;
+          if (!raf) raf = requestAnimationFrame(tick);
+        }
+
+        window.addEventListener("resize", resize);
+        window.addEventListener("pointermove", function (e) {
+          move(e.clientX, e.clientY);
+        });
+        document.addEventListener("pointerleave", leave);
+        window.addEventListener("blur", leave);
+        window.addEventListener("touchend", leave);
+        resize();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize); // re-measure once the font loads
+      })();
+    </script>
     <script>
       // Click or tap anywhere (except on a link) to enter the portfolio; Enter key works too.
       (function () {
