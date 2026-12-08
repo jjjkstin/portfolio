@@ -15,7 +15,7 @@
       ".post:has(.profile) .clearfix > p",
       ".post .profile",
       ".impact-stats",
-      ".carousel-panel",
+      ".bento-tile",
       ".publications ol.bibliography > li",
       ".publications h2.bibliography",
     ].join(",")
