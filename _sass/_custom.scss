@@ -543,3 +543,40 @@ html[data-theme="dark"] {
     translate: none;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Page transitions: moving between pages crossfades with a slight blur instead of
+// a hard reload (cross-document View Transitions; browsers without support just
+// navigate normally). The menu bar stays put during the transition.
+// ---------------------------------------------------------------------------
+@view-transition {
+  navigation: auto;
+}
+.navbar {
+  view-transition-name: site-navbar;
+}
+::view-transition-old(root) {
+  animation: page-out 0.22s ease-in both;
+}
+::view-transition-new(root) {
+  animation: page-in 0.38s ease-out both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
