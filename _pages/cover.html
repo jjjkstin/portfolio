@@ -97,67 +97,13 @@ sitemap: true
       main {
         position: relative;
       }
-      /* Trailing cursor (only on devices with a real mouse; see script below) */
-      .has-cursor,
-      .has-cursor * {
-        cursor: none !important;
-      }
-      .cursor-dot,
-      .cursor-ring {
+      #fx {
         position: fixed;
-        top: 0;
-        left: 0;
-        z-index: 10;
-        border-radius: 50%;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
         pointer-events: none;
-        opacity: 0;
-        transition: opacity 0.2s;
-      }
-      .cursor-dot {
-        width: 6px;
-        height: 6px;
-        margin: -3px 0 0 -3px;
-        background: #111;
-        transition:
-          opacity 0.2s,
-          background 0.2s,
-          transform 0.15s;
-      }
-      .cursor-ring {
-        width: 32px;
-        height: 32px;
-        margin: -16px 0 0 -16px;
-        border: 1px solid rgba(17, 17, 17, 0.55);
-        transition:
-          opacity 0.2s,
-          width 0.25s ease,
-          height 0.25s ease,
-          margin 0.25s ease,
-          border-color 0.25s ease,
-          background 0.25s ease;
-      }
-      .cursor-visible .cursor-dot,
-      .cursor-visible .cursor-ring {
-        opacity: 1;
-      }
-      .cursor-link .cursor-ring {
-        width: 48px;
-        height: 48px;
-        margin: -24px 0 0 -24px;
-        border-color: var(--link);
-        background: rgba(181, 9, 172, 0.06);
-      }
-      .cursor-link .cursor-dot {
-        background: var(--link);
-      }
-      .cursor-down .cursor-dot {
-        transform: scale(0.6);
-      }
-      .enter {
-        z-index: 1;
-      }
-      main {
-        position: relative;
       }
       .enter {
         position: fixed;
@@ -206,6 +152,7 @@ sitemap: true
     </script>
   </head>
   <body>
+    <canvas id="fx" aria-hidden="true"></canvas>
     <main>
       <h1>JaeHa (Justin) Kim</h1>
       <p class="details">princeton '30</p>
@@ -215,51 +162,136 @@ sitemap: true
       </ul>
     </main>
     <a class="enter" href="{{ about }}">enter →</a>
-    <div class="cursor-ring" aria-hidden="true"></div>
-    <div class="cursor-dot" aria-hidden="true"></div>
     <script>
-      // Trailing cursor: a small dot at the pointer plus a ring that glides after it.
-      // Only on devices with a precise mouse; touch screens and reduced-motion keep the normal cursor.
+      // Neural constellation: faint drifting nodes linked by hairlines. Near the pointer
+      // (mouse or finger), nodes glow magenta, lean toward it and connect to it.
+      // The text block stays clear; reduced-motion visitors get a still constellation.
       (function () {
-        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        var root = document.documentElement;
-        var dot = document.querySelector(".cursor-dot");
-        var ring = document.querySelector(".cursor-ring");
-        var x = -100,
-          y = -100,
-          rx = -100,
-          ry = -100,
-          raf = null;
-        root.classList.add("has-cursor");
+        var cv = document.getElementById("fx");
+        var ctx = cv.getContext("2d");
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var R = 230,
+          L = 110; // pointer reach, max link length (px)
+        var W,
+          H,
+          P = [],
+          clear = null;
+        var mx = -9999,
+          my = -9999,
+          ex = -9999,
+          ey = -9999,
+          on = 0,
+          onT = 0;
 
-        function frame() {
-          rx += (x - rx) * 0.18;
-          ry += (y - ry) * 0.18;
-          ring.style.transform = "translate(" + rx + "px," + ry + "px)";
-          raf = Math.abs(x - rx) + Math.abs(y - ry) > 0.2 ? requestAnimationFrame(frame) : null;
+        function size() {
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = window.innerWidth;
+          H = window.innerHeight;
+          cv.width = W * dpr;
+          cv.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          var r = document.querySelector("main").getBoundingClientRect();
+          clear = { l: r.left - 16, r: r.right + 16, t: r.top - 12, b: r.bottom + 12 };
+          var n = Math.min(260, Math.round((W * H) / 6500));
+          P = [];
+          for (var i = 0; i < n; i++)
+            P.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25, k: 0 });
+          if (reduce) draw();
         }
-        document.addEventListener("pointermove", function (e) {
-          x = e.clientX;
-          y = e.clientY;
-          if (!root.classList.contains("cursor-visible")) {
-            rx = x;
-            ry = y;
-            root.classList.add("cursor-visible");
+        function inClear(x, y) {
+          return x > clear.l && x < clear.r && y > clear.t && y < clear.b;
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, W, H);
+          var i, j, p, a, b, d, k, al;
+          for (i = 0; i < P.length; i++) {
+            p = P[i];
+            if (!reduce) {
+              p.x += p.vx;
+              p.y += p.vy;
+              if (p.x < 0 || p.x > W) p.vx *= -1;
+              if (p.y < 0 || p.y > H) p.vy *= -1;
+            }
+            d = Math.hypot(p.x - ex, p.y - ey);
+            p.k = d < R ? (1 - d / R) * on : 0;
+            if (p.k > 0) {
+              p.x += (ex - p.x) * 0.006 * p.k;
+              p.y += (ey - p.y) * 0.006 * p.k;
+            }
           }
-          dot.style.transform = "translate(" + x + "px," + y + "px)";
-          root.classList.toggle("cursor-link", !!e.target.closest("a"));
-          if (!raf) raf = requestAnimationFrame(frame);
-        });
-        document.addEventListener("pointerdown", function () {
-          root.classList.add("cursor-down");
-        });
-        document.addEventListener("pointerup", function () {
-          root.classList.remove("cursor-down");
-        });
-        document.documentElement.addEventListener("mouseleave", function () {
-          root.classList.remove("cursor-visible");
-        });
+          for (i = 0; i < P.length; i++) {
+            a = P[i];
+            if (inClear(a.x, a.y)) continue;
+            for (j = i + 1; j < P.length; j++) {
+              b = P[j];
+              if (Math.abs(a.x - b.x) > L || Math.abs(a.y - b.y) > L || inClear(b.x, b.y)) continue;
+              d = Math.hypot(a.x - b.x, a.y - b.y);
+              if (d >= L) continue;
+              k = Math.max(a.k, b.k);
+              al = (1 - d / L) * (0.06 + 0.55 * k);
+              ctx.strokeStyle = k > 0.05 ? "rgba(181,9,172," + al + ")" : "rgba(17,17,17," + al + ")";
+              ctx.lineWidth = 0.6 + 0.6 * k;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+          for (i = 0; i < P.length; i++) {
+            p = P[i];
+            if (inClear(p.x, p.y)) continue;
+            ctx.fillStyle = p.k > 0.05 ? "rgba(181,9,172," + (0.35 + 0.6 * p.k) + ")" : "rgba(17,17,17,.22)";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1 + 1.6 * p.k, 0, 6.2832);
+            ctx.fill();
+          }
+          if (on > 0.02) {
+            ctx.strokeStyle = "rgb(181,9,172)";
+            ctx.lineWidth = 0.7;
+            for (i = 0; i < P.length; i++) {
+              p = P[i];
+              if (p.k > 0.12 && !inClear(p.x, p.y)) {
+                ctx.globalAlpha = Math.min(1, p.k * 1.1) * 0.5;
+                ctx.beginPath();
+                ctx.moveTo(ex, ey);
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+              }
+            }
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        function loop() {
+          ex += (mx - ex) * 0.15;
+          ey += (my - ey) * 0.15;
+          on += (onT - on) * 0.08;
+          draw();
+          requestAnimationFrame(loop);
+        }
+
+        window.addEventListener("resize", size);
+        if (!reduce) {
+          window.addEventListener("pointermove", function (e) {
+            mx = e.clientX;
+            my = e.clientY;
+            if (ex < -1000) {
+              ex = mx;
+              ey = my;
+            }
+            onT = 1;
+          });
+          document.documentElement.addEventListener("mouseleave", function () {
+            onT = 0;
+          });
+          window.addEventListener("touchend", function () {
+            onT = 0;
+          });
+        }
+        size();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+        if (!reduce) requestAnimationFrame(loop);
       })();
     </script>
     <script>
